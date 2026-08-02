@@ -6,3 +6,11 @@ Lots of work! I've got the main thing for making the audio out of numbers but I'
 
 ![a photo of my coding workspace](image-1.png)
 
+Day 3 (July 31)
+So! I forgot to make a journal entry yesterday. silly me. Anyways, my current decision is to go with the IP addresses thing. So, now I have to figure out how to fetch and manipulate IP addresses within my current code framework! Yay! I didn't do much today, I'm mostly just researching how to go about doing what I want. Shout out to google dot com.
+
+Day 4 (August 1)
+Minor change of plan! The Python code is frazzling me a bit so I'm pivoting slightly to go try and adapt the code from the yubikey otp guide for IP addresses instead! I plan to develop both pieces of code, so it's basically the same program in two different code languages.
+
+Day 5 (August 2)
+I have run into A Problem. I cannot download node.js, as I am on a Chromebook. Well, time to improvise! I'm still trying to follow the tutorial for the most part, but I'm also doing a lot of making-up-things-as-I-go. I have no idea what I'm doing!
