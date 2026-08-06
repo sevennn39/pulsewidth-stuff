@@ -79,7 +79,7 @@ class App extends Component {
           >
             <input
               type="text"
-              placeholder="yubi otp code"
+              placeholder="seed or IP address"
               value={"*".repeat(seedInput.length)}
               onChange={() => {}}
               onKeyDown={this.handleMaskedKeyDown}

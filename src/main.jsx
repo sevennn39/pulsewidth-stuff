@@ -1,13 +1,17 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import App from "./app";
 import init, { actions, resumeAudio } from "./dnb";
 import store from "./store";
 import { setSeed } from "./random";
 
 const isProd = import.meta.env.PROD;
 const url = new URL(window.location.href);
-const seedParam = url.searchParams.get("code");
+const seedParam =
+  url.searchParams.get("code") ||
+  url.searchParams.get("seed") ||
+  url.searchParams.get("ip") ||
+  url.searchParams.get("address");
 if (seedParam) {
   setSeed(seedParam);
 }

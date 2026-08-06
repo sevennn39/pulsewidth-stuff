@@ -14,3 +14,6 @@ Minor change of plan! The Python code is frazzling me a bit so I'm pivoting slig
 
 Day 5 (August 2)
 I have run into A Problem. I cannot download node.js, as I am on a Chromebook. Well, time to improvise! I'm still trying to follow the tutorial for the most part, but I'm also doing a lot of making-up-things-as-I-go. I have no idea what I'm doing!
+
+Day 6 (August 6)
+Took a break bc I was busy (my birthday) but I did do some work... not that much though sigh. I have the base code down so I'm going to basically refine it and make it work with the IP addresses (not yubikeys)
