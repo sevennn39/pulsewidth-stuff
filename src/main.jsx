@@ -5,7 +5,13 @@ import init, { actions, resumeAudio } from "./dnb";
 import store from "./store";
 import { setSeed } from "./random";
 
-const isProd = import.meta.env.PROD;
+const isProd =
+  typeof import.meta !== "undefined" &&
+  import.meta &&
+  import.meta.env &&
+  typeof import.meta.env.PROD === "boolean"
+    ? import.meta.env.PROD
+    : false;
 const url = new URL(window.location.href);
 const seedParam =
   url.searchParams.get("code") ||

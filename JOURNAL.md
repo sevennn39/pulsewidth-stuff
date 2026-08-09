@@ -17,3 +17,6 @@ I have run into A Problem. I cannot download node.js, as I am on a Chromebook. W
 
 Day 6 (August 6)
 Took a break bc I was busy (my birthday) but I did do some work... not that much though sigh. I have the base code down so I'm going to basically refine it and make it work with the IP addresses (not yubikeys)
+
+Day 7 (August 9)
+Last day! I'm planning to refine the code for now and to figure out a way to outwardly display the IP address for easier copy-pasting, and I need to 

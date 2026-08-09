@@ -57,15 +57,14 @@ class App extends Component {
         <main>
           <img
             src={
-              "https://signmycode.com/blog/wp-content/uploads/2023/07/yubikey-working-jpg.webp"
+              "https://media.istockphoto.com/id/106466797/photo/a-blank-brass-key-against-a-white-background.jpg?s=612x612&w=0&k=20&c=LM8xXe7B0A8UQX5--Wy8JJ_BoY0coMIyiEwIL3Kmgi4="
             }
-            alt="yubi"
+            alt="a golden key"
             style={{
               width: "auto",
               height: 100,
               display: "block",
               margin: "0 auto",
-              rotate: "-90deg",
               marginBottom: 50,
             }}
           />
@@ -79,7 +78,7 @@ class App extends Component {
           >
             <input
               type="text"
-              placeholder="seed or IP address"
+              placeholder="Put your IP address here!"
               value={"*".repeat(seedInput.length)}
               onChange={() => {}}
               onKeyDown={this.handleMaskedKeyDown}
