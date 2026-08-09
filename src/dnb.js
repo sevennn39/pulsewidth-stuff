@@ -62,23 +62,25 @@ const generate = (smpls) => {
   };
 };
 
-const generateNew = () => {
+const generateNew = async () => {
   const dr1 = randomDrumSample();
   let dr2 = randomDrumSample();
   while (dr2 === dr1) {
     dr2 = randomDrumSample();
   }
   const samples = [dr1, dr2, randomBassSample(), randomStab(), randomFx()];
-  samples.forEach((s) => loadSample(engine.context, engine.buffers, s));
+  await Promise.all(
+    samples.map((sampleName) => loadSample(engine.context, engine.buffers, sampleName)),
+  );
   engine.scene = generate(samples);
 };
 
-const generateFromSeed = (seed, isProd) => {
+const generateFromSeed = async (seed, isProd) => {
   setSeed(seed);
   if (!inited && isProd) {
     init(false);
   } else {
-    generateNew();
+    await generateNew();
   }
 };
 
@@ -87,9 +89,9 @@ let inited = false;
 const init = (isProd) => {
   if (!isProd) {
     engine = createAudioEngine();
-    loadSample(engine.context, engine.buffers, "impulse1").then(() => {
+    loadSample(engine.context, engine.buffers, "impulse1").then(async () => {
       addMixer(engine);
-      generateNew();
+      await generateNew();
       startTick(engine, tick);
       inited = true;
       if (pendingAutoStart) {
@@ -102,20 +104,20 @@ const init = (isProd) => {
 };
 
 export const actions = (isProd) => ({
-  newScene: () => {
+  newScene: async () => {
     if (!inited && isProd) {
       init(false);
     }
     resumeAudioIfNeeded();
-    generateNew();
+    await generateNew();
   },
-  fromSeed: (seed) => {
+  fromSeed: async (seed) => {
     if (!inited && isProd) {
       setSeed(seed);
       pendingAutoStart = true;
       init(false);
     } else {
-      generateFromSeed(seed, isProd);
+      await generateFromSeed(seed, isProd);
       resumeAudioIfNeeded();
       togglePlay(true);
     }

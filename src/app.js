@@ -1,7 +1,29 @@
 import React, { Component } from "react";
 
 class App extends Component {
-  state = { seedInput: "" };
+  state = {
+    seedInput: "",
+    publicIp: "",
+    ipStatus: "loading",
+  };
+
+  componentDidMount() {
+    this.fetchPublicIp();
+  }
+
+  fetchPublicIp = async () => {
+    try {
+      const response = await fetch("https://api.ipify.org?format=json");
+      if (!response.ok) {
+        throw new Error("Unable to look up IP address");
+      }
+      const data = await response.json();
+      this.setState({ publicIp: data.ip || "", ipStatus: "ready" });
+    } catch (error) {
+      console.error(error);
+      this.setState({ publicIp: "", ipStatus: "unavailable" });
+    }
+  };
 
   handleMaskedKeyDown = (event) => {
     const { key, metaKey, ctrlKey, altKey } = event;
@@ -41,9 +63,39 @@ class App extends Component {
     this.setState(({ seedInput }) => ({ seedInput: seedInput + pasted }));
   };
 
+  applyPublicIp = () => {
+    const { publicIp } = this.state;
+    if (!publicIp) return;
+    this.setState({ seedInput: publicIp });
+  };
+
+  copyPublicIp = async () => {
+    const { publicIp } = this.state;
+    if (!publicIp) return;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(publicIp);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = publicIp;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        document.body.removeChild(input);
+      }
+    } catch (error) {
+      console.error("Unable to copy IP address", error);
+    }
+  };
+
   render() {
     const { actions } = this.props;
-    const { seedInput } = this.state;
+    const { seedInput, publicIp, ipStatus } = this.state;
+    const currentSeed = seedInput.trim() || publicIp;
+
     return (
       <div
         style={{
@@ -51,7 +103,10 @@ class App extends Component {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          height: "100vh",
+          minHeight: "100vh",
+          fontFamily: "sans-serif",
+          color: "#eee",
+          background: "radial-gradient(circle, #14222d 0%, #05060a 100%)",
         }}
       >
         <main>
@@ -65,38 +120,71 @@ class App extends Component {
               height: 100,
               display: "block",
               margin: "0 auto",
-              marginBottom: 50,
+              marginBottom: 28,
             }}
           />
-          <div
+          <section
             style={{
-              display: "flex",
-              gap: 8,
-              alignItems: "center",
-              flexWrap: "wrap",
+              border: "1px solid rgba(255,255,255,0.2)",
+              borderRadius: 10,
+              padding: 24,
+              background: "rgba(255,255,255,0.04)",
+              minWidth: 420,
             }}
           >
-            <input
-              type="text"
-              placeholder="Put your IP address here!"
-              value={"*".repeat(seedInput.length)}
-              onChange={() => {}}
-              onKeyDown={this.handleMaskedKeyDown}
-              onPaste={this.handleMaskedPaste}
-              style={{ minWidth: 260 }}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              inputMode="text"
-            />
-            <button type="button" onClick={() => actions.fromSeed(seedInput)}>
-              play
-            </button>
-            <button type="button" onClick={actions.togglePlay}>
-              pause
-            </button>
-          </div>
+            <div style={{ marginBottom: 12 }}>
+              <label
+                htmlFor="ipDisplay"
+                style={{ display: "block", fontSize: 12, letterSpacing: 2, marginBottom: 8 }}
+              >
+                YOUR PUBLIC IP
+              </label>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input
+                  id="ipDisplay"
+                  type="text"
+                  readOnly
+                  value={publicIp || (ipStatus === "loading" ? "looking up..." : "not available")}
+                  style={{ flex: 1, minWidth: 260 }}
+                />
+                <button type="button" onClick={this.copyPublicIp}>
+                  copy
+                </button>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              <input
+                type="text"
+                placeholder="Put your IP address here!"
+                value={seedInput}
+                onChange={() => {}}
+                onKeyDown={this.handleMaskedKeyDown}
+                onPaste={this.handleMaskedPaste}
+                style={{ minWidth: 260 }}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                inputMode="text"
+              />
+              <button type="button" onClick={this.applyPublicIp}>
+                use IP
+              </button>
+              <button type="button" onClick={() => actions.fromSeed(currentSeed)}>
+                play
+              </button>
+              <button type="button" onClick={actions.togglePlay}>
+                pause
+              </button>
+            </div>
+          </section>
         </main>
         <footer></footer>
       </div>

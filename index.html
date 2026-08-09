@@ -3,41 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#000000" />
-  <title>thingy!</title>
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>pulsewidth ip music</title>
 </head>
 <body>
   <div id="root"></div>
 
-  <div style="margin:12px">
-    <label for="ipAddress">Your public IP</label>
-    <input id="ipAddress" readonly value="" style="width:260px" />
-    <button id="copyIp">Copy</button>
-  </div>
-
   <script type="module" src="/dist/app.js"></script>
-  <script>
-    async function getIP() {
-      try {
-        const response = await fetch('https://api.ipify.org?format=json');
-        const data = await response.json();
-
-        const ipInput = document.getElementById('ipAddress');
-        ipInput.value = data.ip;
-      } catch (error) {
-        console.error('Error fetching IP address:', error);
-      }
-    }
-
-    document.getElementById('copyIp').addEventListener('click', async () => {
-      const ipInput = document.getElementById('ipAddress');
-      if (ipInput.value) {
-        await navigator.clipboard.writeText(ipInput.value);
-      }
-    });
-
-    getIP();
-  </script>
-
 </body>
 </html>

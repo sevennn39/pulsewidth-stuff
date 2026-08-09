@@ -17,7 +17,8 @@ const getSampleFileName = (key) => {
       ? import.meta.env.BASE_URL
       : "";
   const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
-  return `${normalizedBase}/samples/${key}.ogg`;
+  const assetName = `build_samples_${key}.ogg`;
+  return `${normalizedBase}/public/samples/${assetName}`;
 };
 
 const canPlayOggVorbis = () => {

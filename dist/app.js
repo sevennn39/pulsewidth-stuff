@@ -21459,7 +21459,27 @@ var import_client = __toESM(require_client(), 1);
 // src/app.js
 var import_react = __toESM(require_react(), 1);
 var App = class extends import_react.Component {
-  state = { seedInput: "" };
+  state = {
+    seedInput: "",
+    publicIp: "",
+    ipStatus: "loading"
+  };
+  componentDidMount() {
+    this.fetchPublicIp();
+  }
+  fetchPublicIp = async () => {
+    try {
+      const response = await fetch("https://api.ipify.org?format=json");
+      if (!response.ok) {
+        throw new Error("Unable to look up IP address");
+      }
+      const data = await response.json();
+      this.setState({ publicIp: data.ip || "", ipStatus: "ready" });
+    } catch (error) {
+      console.error(error);
+      this.setState({ publicIp: "", ipStatus: "unavailable" });
+    }
+  };
   handleMaskedKeyDown = (event) => {
     const { key, metaKey, ctrlKey, altKey } = event;
     const navigationKeys = [
@@ -21495,9 +21515,35 @@ var App = class extends import_react.Component {
     if (!pasted) return;
     this.setState(({ seedInput }) => ({ seedInput: seedInput + pasted }));
   };
+  applyPublicIp = () => {
+    const { publicIp } = this.state;
+    if (!publicIp) return;
+    this.setState({ seedInput: publicIp });
+  };
+  copyPublicIp = async () => {
+    const { publicIp } = this.state;
+    if (!publicIp) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(publicIp);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = publicIp;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        document.body.removeChild(input);
+      }
+    } catch (error) {
+      console.error("Unable to copy IP address", error);
+    }
+  };
   render() {
     const { actions: actions2 } = this.props;
-    const { seedInput } = this.state;
+    const { seedInput, publicIp, ipStatus } = this.state;
+    const currentSeed = seedInput.trim() || publicIp;
     return /* @__PURE__ */ import_react.default.createElement(
       "div",
       {
@@ -21506,7 +21552,10 @@ var App = class extends import_react.Component {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          height: "100vh"
+          minHeight: "100vh",
+          fontFamily: "sans-serif",
+          color: "#eee",
+          background: "radial-gradient(circle, #14222d 0%, #05060a 100%)"
         }
       },
       /* @__PURE__ */ import_react.default.createElement("main", null, /* @__PURE__ */ import_react.default.createElement(
@@ -21519,40 +21568,69 @@ var App = class extends import_react.Component {
             height: 100,
             display: "block",
             margin: "0 auto",
-            rotate: "-90deg",
-            marginBottom: 50
+            marginBottom: 28
           }
         }
       ), /* @__PURE__ */ import_react.default.createElement(
-        "div",
+        "section",
         {
           style: {
-            display: "flex",
-            gap: 8,
-            alignItems: "center",
-            flexWrap: "wrap"
+            border: "1px solid rgba(255,255,255,0.2)",
+            borderRadius: 10,
+            padding: 24,
+            background: "rgba(255,255,255,0.04)",
+            minWidth: 420
           }
         },
-        /* @__PURE__ */ import_react.default.createElement(
+        /* @__PURE__ */ import_react.default.createElement("div", { style: { marginBottom: 12 } }, /* @__PURE__ */ import_react.default.createElement(
+          "label",
+          {
+            htmlFor: "ipDisplay",
+            style: { display: "block", fontSize: 12, letterSpacing: 2, marginBottom: 8 }
+          },
+          "YOUR PUBLIC IP"
+        ), /* @__PURE__ */ import_react.default.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center" } }, /* @__PURE__ */ import_react.default.createElement(
           "input",
           {
+            id: "ipDisplay",
             type: "text",
-            placeholder: "IP address",
-            value: "*".repeat(seedInput.length),
-            onChange: () => {
-            },
-            onKeyDown: this.handleMaskedKeyDown,
-            onPaste: this.handleMaskedPaste,
-            style: { minWidth: 260 },
-            autoComplete: "off",
-            autoCorrect: "off",
-            autoCapitalize: "none",
-            spellCheck: false,
-            inputMode: "text"
+            readOnly: true,
+            value: publicIp || (ipStatus === "loading" ? "looking up..." : "not available"),
+            style: { flex: 1, minWidth: 260 }
           }
-        ),
-        /* @__PURE__ */ import_react.default.createElement("button", { type: "button", onClick: () => actions2.fromSeed(seedInput) }, "play"),
-        /* @__PURE__ */ import_react.default.createElement("button", { type: "button", onClick: actions2.togglePlay }, "pause")
+        ), /* @__PURE__ */ import_react.default.createElement("button", { type: "button", onClick: this.copyPublicIp }, "copy"))),
+        /* @__PURE__ */ import_react.default.createElement(
+          "div",
+          {
+            style: {
+              display: "flex",
+              gap: 8,
+              alignItems: "center",
+              flexWrap: "wrap"
+            }
+          },
+          /* @__PURE__ */ import_react.default.createElement(
+            "input",
+            {
+              type: "text",
+              placeholder: "Put your IP address here!",
+              value: seedInput,
+              onChange: () => {
+              },
+              onKeyDown: this.handleMaskedKeyDown,
+              onPaste: this.handleMaskedPaste,
+              style: { minWidth: 260 },
+              autoComplete: "off",
+              autoCorrect: "off",
+              autoCapitalize: "none",
+              spellCheck: false,
+              inputMode: "text"
+            }
+          ),
+          /* @__PURE__ */ import_react.default.createElement("button", { type: "button", onClick: this.applyPublicIp }, "use IP"),
+          /* @__PURE__ */ import_react.default.createElement("button", { type: "button", onClick: () => actions2.fromSeed(currentSeed) }, "play"),
+          /* @__PURE__ */ import_react.default.createElement("button", { type: "button", onClick: actions2.togglePlay }, "pause")
+        )
       )),
       /* @__PURE__ */ import_react.default.createElement("footer", null)
     );
@@ -21731,7 +21809,8 @@ var doRequest = async (url2) => {
 var getSampleFileName = (key) => {
   const base = typeof import.meta !== "undefined" && import.meta && import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : "";
   const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
-  return `${normalizedBase}/samples/${key}.ogg`;
+  const assetName = `build_samples_${key}.ogg`;
+  return `${normalizedBase}/public/samples/${assetName}`;
 };
 var canPlayOggVorbis = () => {
   if (typeof document === "undefined") return true;
@@ -22247,31 +22326,33 @@ var generate = (smpls) => {
     store: store_default
   };
 };
-var generateNew = () => {
+var generateNew = async () => {
   const dr1 = randomDrumSample();
   let dr2 = randomDrumSample();
   while (dr2 === dr1) {
     dr2 = randomDrumSample();
   }
   const samples = [dr1, dr2, randomBassSample(), randomStab(), randomFx()];
-  samples.forEach((s) => loadsample_default(engine.context, engine.buffers, s));
+  await Promise.all(
+    samples.map((sampleName) => loadsample_default(engine.context, engine.buffers, sampleName))
+  );
   engine.scene = generate(samples);
 };
-var generateFromSeed = (seed, isProd2) => {
+var generateFromSeed = async (seed, isProd2) => {
   setSeed(seed);
   if (!inited && isProd2) {
     init(false);
   } else {
-    generateNew();
+    await generateNew();
   }
 };
 var inited = false;
 var init = (isProd2) => {
   if (!isProd2) {
     engine = audioengine_default();
-    loadsample_default(engine.context, engine.buffers, "impulse1").then(() => {
+    loadsample_default(engine.context, engine.buffers, "impulse1").then(async () => {
       addMixer(engine);
-      generateNew();
+      await generateNew();
       worker_default(engine, tick);
       inited = true;
       if (pendingAutoStart) {
@@ -22283,20 +22364,20 @@ var init = (isProd2) => {
   }
 };
 var actions = (isProd2) => ({
-  newScene: () => {
+  newScene: async () => {
     if (!inited && isProd2) {
       init(false);
     }
     resumeAudioIfNeeded();
-    generateNew();
+    await generateNew();
   },
-  fromSeed: (seed) => {
+  fromSeed: async (seed) => {
     if (!inited && isProd2) {
       setSeed(seed);
       pendingAutoStart = true;
       init(false);
     } else {
-      generateFromSeed(seed, isProd2);
+      await generateFromSeed(seed, isProd2);
       resumeAudioIfNeeded();
       togglePlay(true);
     }
