@@ -21810,7 +21810,7 @@ var getSampleFileName = (key) => {
   const base = typeof import.meta !== "undefined" && import.meta && import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : "";
   const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
   const assetName = `build_samples_${key}.ogg`;
-  return `${normalizedBase}/public/samples/${assetName}`;
+  return `${normalizedBase}/samples/${assetName}`;
 };
 var canPlayOggVorbis = () => {
   if (typeof document === "undefined") return true;

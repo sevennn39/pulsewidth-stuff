@@ -2,7 +2,8 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.jsx --bundle --format=esm --loader:.js=jsx --outfile=dist/app.js",
-    "serve": "python3 -m http.server ${PORT:-4173} --directory ."
+    "start": "node server.js",
+    "serve": "node server.js"
   },
   "dependencies": {
     "react": "^19.2.8",

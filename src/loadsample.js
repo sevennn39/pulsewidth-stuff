@@ -18,7 +18,7 @@ const getSampleFileName = (key) => {
       : "";
   const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
   const assetName = `build_samples_${key}.ogg`;
-  return `${normalizedBase}/public/samples/${assetName}`;
+  return `${normalizedBase}/samples/${assetName}`;
 };
 
 const canPlayOggVorbis = () => {
